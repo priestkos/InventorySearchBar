@@ -37,7 +37,7 @@ namespace InventorySearchBar.Inventories
 
         private unsafe void UpdateTabHighlight(int index)
         {
-            if (_node == null || _node->UldManager.NodeListCount < 15) { return; }
+            if (_node == null || _node->UldManager.NodeListCount <= 15) { return; }
 
             AtkResNode* firstBagTab = _node->UldManager.NodeList[15 - index];
             if (firstBagTab == null)
@@ -49,7 +49,7 @@ namespace InventorySearchBar.Inventories
 
         public unsafe int GetGridOffset()
         {
-            if (_node == null || _node->UldManager.NodeListCount < 15) { return -1; }
+            if (_node == null || _node->UldManager.NodeListCount <= 15) { return -1; }
 
             for (int i = 0; i < 4; i++)
             {

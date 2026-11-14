@@ -312,7 +312,11 @@ namespace InventorySearchBar
                 return;
             }
 
-            ClearHighlights();
+            // Framework.Update has stopped by now during game exit, so cached addon pointers are stale; nothing to restore anyway.
+            if (!Framework.IsFrameworkUnloading)
+            {
+                ClearHighlights();
+            }
 
             _cancelTokenSource.Cancel();
             ContainerLifetime.Dispose();

@@ -1,5 +1,6 @@
 using CriticalCommonLib.Enums;
 using CriticalCommonLib.Models;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using InventorySearchBar.Filters;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,11 +63,12 @@ namespace InventorySearchBar.Inventories
 
         private unsafe int GetCurrentBag()
         {
-            if (_node == null || _node->UldManager.NodeListCount < 120) { return _currentBag; }
+            if (_node == null || _node->UldManager.NodeListCount <= 120) { return _currentBag; }
 
             foreach (KeyValuePair<int, int> tab in _tabsMap)
             {
-                if (GetSmallTabEnabled(_node->UldManager.NodeList[tab.Key]->GetComponent()))
+                AtkResNode* tabNode = _node->UldManager.NodeList[tab.Key];
+                if (tabNode != null && GetSmallTabEnabled(tabNode->GetComponent()))
                 {
                     return tab.Value;
                 }

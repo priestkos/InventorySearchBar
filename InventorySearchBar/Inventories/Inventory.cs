@@ -30,12 +30,13 @@ namespace InventorySearchBar.Inventories
         public bool IsFocused()
         {
             if (_node == null || !_node->IsVisible) { return false; }
-            if (_node->UldManager.NodeListCount < 2) { return false; }
+            if (_node->UldManager.NodeListCount <= 1 || _node->UldManager.NodeList[1] == null) { return false; }
 
             AtkComponentNode* window = _node->UldManager.NodeList[1]->GetAsAtkComponentNode();
-            if (window == null || window->Component->UldManager.NodeListCount < 4) { return false; }
+            if (window == null || window->Component == null || window->Component->UldManager.NodeListCount <= 3) { return false; }
 
-            return window->Component->UldManager.NodeList[3]->IsVisible();
+            AtkResNode* focusNode = window->Component->UldManager.NodeList[3];
+            return focusNode != null && focusNode->IsVisible();
         }
 
         public void UpdateAddonReference()
@@ -123,13 +124,15 @@ namespace InventorySearchBar.Inventories
 
         public void ClearHighlights()
         {
+            // re-resolve: the cached pointer is only refreshed in Framework.Update and may be stale here
+            UpdateAddonReference();
             _filter = null;
             InternalUpdateHighlights(true);
         }
 
         protected unsafe void UpdateGridHighlights(AtkUnitBase* grid, int startIndex, int bagIndex)
         {
-            if (grid == null) { return; }
+            if (grid == null || grid->UldManager.NodeListCount < startIndex + GridItemCount) { return; }
 
             for (int j = startIndex; j < startIndex + GridItemCount; j++)
             {
@@ -145,6 +148,8 @@ namespace InventorySearchBar.Inventories
 
         protected static unsafe void SetNodeHighlight(AtkResNode* node, bool highlight)
         {
+            if (node == null) { return; }
+
             node->MultiplyRed = highlight || !node->IsVisible() ? (byte)100 : (byte)20;
             node->MultiplyGreen = highlight || !node->IsVisible() ? (byte)100 : (byte)20;
             node->MultiplyBlue = highlight || !node->IsVisible() ? (byte)100 : (byte)20;
@@ -159,14 +164,14 @@ namespace InventorySearchBar.Inventories
 
         public static unsafe bool GetTabEnabled(AtkComponentBase* tab)
         {
-            if (tab->UldManager.NodeListCount < 2) { return false; }
+            if (tab == null || tab->UldManager.NodeListCount <= 2 || tab->UldManager.NodeList[2] == null) { return false; }
 
             return tab->UldManager.NodeList[2]->IsVisible();
         }
 
         public static unsafe bool GetSmallTabEnabled(AtkComponentBase* tab)
         {
-            if (tab->UldManager.NodeListCount < 1) { return false; }
+            if (tab == null || tab->UldManager.NodeListCount <= 1 || tab->UldManager.NodeList[1] == null) { return false; }
 
             return tab->UldManager.NodeList[1]->IsVisible();
         }
