@@ -1,3 +1,8 @@
+# 1.9.8.1 (PriestKos fork)
+- Fixed the crash on game exit (upstream issue #1): `Dispose` no longer touches inventory windows while the game is closing, and clearing highlights re-resolves the window instead of using a stale pointer.
+- Fixed off-by-one node-list bounds checks and added missing node null checks.
+- Updated CriticalCommonLib so the plugin builds against Dalamud 15.0.4.
+
 # 1.9.0.0
 - Added support for Patch 7.4 and Dalamud API 14.
 - 
