@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Inventory Search Bar mock-up walkthrough</title>
+    <link rel="stylesheet" href="../../screenshots/src/common.css" />
+    <script src="../../screenshots/src/mock.js"></script>
+    <style>
+      body { position: relative; }
+      .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+      .beat-label {
+        position: absolute; top: 88px; left: 24px; z-index: 8000; padding: 10px 18px;
+        font-size: 22px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.72);
+        border-left: 4px solid #f5c842; border-radius: 4px; text-shadow: 0 1px 4px #000;
+        max-width: 380px; line-height: 1.35;
+      }
+      .video-caption {
+        position: absolute; bottom: 0; left: 0; right: 0; z-index: 9000; padding: 14px 20px;
+        font-size: 15px; font-weight: 600; text-align: center; color: #fff;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
+        text-shadow: 0 1px 4px #000;
+      }
+      .mockup-banner { font-size: 14px; padding: 8px 16px; }
+      .match-count { position: absolute; left: 430px; top: 530px; font-size: 14px; color: #c8d8e8; }
+      .chat-box { bottom: 120px; }
+    </style>
+  </head>
+  <body>
+    <div class="mockup-banner">Mock-up</div>
+
+    <div id="scene1" class="scene">
+      <div class="game-backdrop"></div>
+      <div class="duty-title">Inventory · MOCK SCENE</div>
+      <div class="beat-label">Ctrl + F opens the bar</div>
+      <div id="s1-host"></div>
+      <div class="key-hint" id="s1-key" style="top: 160px; left: 880px; opacity: 0">Ctrl + F</div>
+    </div>
+
+    <div id="scene2" class="scene">
+      <div class="game-backdrop"></div>
+      <div class="duty-title">Inventory · MOCK SCENE</div>
+      <div class="beat-label">Name search</div>
+      <div id="s2-host"></div>
+      <div class="match-count" id="s2-count"></div>
+    </div>
+
+    <div id="scene3" class="scene">
+      <div class="game-backdrop"></div>
+      <div class="duty-title">Inventory · MOCK SCENE</div>
+      <div class="beat-label">Tagged terms combine</div>
+      <div id="s3-host"></div>
+      <div class="match-count" id="s3-count"></div>
+    </div>
+
+    <div id="scene4" class="scene">
+      <div class="game-backdrop"></div>
+      <div class="duty-title">Settings · MOCK SCENE</div>
+      <div class="beat-label">/isb — settings window</div>
+      <div id="s4-host"></div>
+      <div class="chat-box" id="s4-chat">/isb<span class="caret"></span></div>
+    </div>
+
+    <div id="scene5" class="scene">
+      <div class="game-backdrop"></div>
+      <div class="duty-title">Filters · MOCK SCENE</div>
+      <div class="beat-label">Edit Filters</div>
+      <div id="s5-host"></div>
+      <div class="imgui-tooltip" id="s5-tip" style="top: 420px; left: 470px"></div>
+    </div>
+
+    <div class="video-caption" id="caption">Inventory Search Bar — mock-up walkthrough</div>
+
+    <script>
+      const scenes = [
+        { id: "scene1", start: 0, end: 3.2, caption: "Keybind only (default): Ctrl + F shows the search bar on the focused inventory" },
+        { id: "scene2", start: 2.8, end: 6.6, caption: "Name search — non-matching slots dim, bag tabs holding a match light up" },
+        { id: "scene3", start: 6.2, end: 9.8, caption: "Tagged terms combine — j:blm t:neck keeps necklaces a Black Mage can wear" },
+        { id: "scene4", start: 9.4, end: 12.6, caption: "/isb toggles the settings window — General, Keybind, Style, Offsets" },
+        { id: "scene5", start: 12.2, end: 15.0, caption: "Edit Filters — per filter: Enabled, Requires Tag, tag and abbreviated tag" },
+      ];
+
+      const INV = { left: 430, top: 150 };
+      const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+      function sceneMotion(t, start, end) {
+        const fade = 0.38;
+        if (t < start || t > end) return { opacity: 0, ty: t < start ? 12 : -8 };
+        if (t < start + fade) { const e = easeOutCubic((t - start) / fade); return { opacity: e, ty: 12 * (1 - e) }; }
+        if (t > end - fade) { const e = easeOutCubic((end - t) / fade); return { opacity: e, ty: -8 * (1 - e) }; }
+        return { opacity: 1, ty: 0 };
+      }
+
+      // characters of `text` typed so far, one every `step` seconds from `at`
+      const typed = (text, t, at, step) => text.slice(0, clamp(Math.floor((t - at) / step) + 1, 0, text.length));
+
+      function inv(hostId, opts) {
+        const host = document.getElementById(hostId);
+        host.textContent = "";
+        renderInventory(host, Object.assign({}, INV, opts));
+      }
+
+      function countLine(text) {
+        if (text.length < 2) return "fewer than 2 characters: nothing filtered";
+        return `"${text}": ${countMatches(text)} match(es) in bag I`;
+      }
+
+      window.seekWalkthrough = function (t) {
+        scenes.forEach((s) => {
+          const el = document.getElementById(s.id);
+          const { opacity, ty } = sceneMotion(t, s.start, s.end);
+          el.style.opacity = String(opacity);
+          el.style.transform = `translateY(${ty}px)`;
+        });
+
+        let cap = "Inventory Search Bar — mock-up walkthrough";
+        for (const s of scenes) if (t >= s.start && t <= s.end) cap = s.caption;
+        document.getElementById("caption").textContent = cap;
+
+        // 1: bar hidden, Ctrl + F at 1.4 s, bar shown + focused from 1.7 s
+        const KEY_AT = 1.4;
+        document.getElementById("s1-key").style.opacity = String(t >= KEY_AT ? clamp((t - KEY_AT) / 0.2, 0, 1) : 0);
+        inv("s1-host", { showBar: t >= KEY_AT + 0.3, caret: true });
+
+        // 2: typing "potion"
+        const q2 = typed("potion", t, 3.3, 0.3);
+        inv("s2-host", { text: q2, caret: true });
+        document.getElementById("s2-count").textContent = countLine(q2);
+
+        // 3: typing "j:blm t:neck"
+        const q3 = typed("j:blm t:neck", t, 6.7, 0.17);
+        inv("s3-host", { text: q3, caret: true });
+        document.getElementById("s3-count").textContent = countLine(q3);
+
+        // 4: /isb typed in chat, then the settings window cycles its tabs
+        const s4 = document.getElementById("s4-host");
+        s4.textContent = "";
+        const WIN_AT = 10.3;
+        document.getElementById("s4-chat").style.opacity = t < WIN_AT ? "1" : "0";
+        if (t >= WIN_AT) {
+          const tab = SETTINGS_TABS[clamp(Math.floor((t - WIN_AT) / 0.55), 0, 3)];
+          renderSettings(s4, tab, 500, 150, 1.5);
+        }
+
+        // 5: filters window walks General -> Name -> Job -> Type -> Level -> Tradable with each tab's help
+        const s5 = document.getElementById("s5-host");
+        s5.textContent = "";
+        const ftab = FILTERS_TABS[clamp(Math.floor((t - 12.5) / 0.4), 0, FILTERS_TABS.length - 1)];
+        renderFilters(s5, ftab, 470, 150, 1.5);
+        const tip = document.getElementById("s5-tip");
+        tip.textContent = FILTER_HELP[ftab] || "";
+        tip.style.display = FILTER_HELP[ftab] ? "block" : "none";
+      };
+
+      seekWalkthrough(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: settings window</title>
+    <link rel="stylesheet" href="common.css" />
+    <script src="mock.js"></script>
+  </head>
+  <body>
+    <div class="game-backdrop"></div>
+    <div class="duty-title">Settings · MOCK SCENE</div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Settings window — its four tabs side by side, default values; /isb or /inventorysearchbar toggles it</div>
+    <div id="host"></div>
+    <div class="imgui-tooltip" style="top: 362px; left: 60px">If enabled, the inventory tabs will be highlighted if they contain an item that satisfies the search.</div>
+
+    <div class="callout" style="top: 470px; left: 48px; max-width: 560px">
+      <strong>/isb</strong> or <strong>/inventorysearchbar</strong> opens or closes this window; the settings
+      button in Dalamud's plugin installer opens it too. <strong>Edit Filters</strong> opens the filters window.
+    </div>
+    <div class="callout" style="top: 560px; left: 48px; max-width: 560px">
+      Search Bar Width drags from 50 to 500; every offset drags from -500 to 500 and shifts the bar sideways
+      on that inventory layout.
+    </div>
+
+    <script>
+      const host = document.getElementById("host");
+      SETTINGS_TABS.forEach((tab, i) => renderSettings(host, tab, 48 + i * 300, 110, 1.2));
+    </script>
+  </body>
+</html>

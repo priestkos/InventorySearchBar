@@ -1,0 +1,510 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #0a0c10;
+  color: #e8e8e8;
+}
+
+.mockup-banner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 9999;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1a1200;
+  background: linear-gradient(135deg, #f5c842, #e8a020);
+  border: 2px solid #fff3;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.scene-label {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 9998;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #aaa;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 3px;
+}
+
+.game-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, #2a3548 0%, transparent 70%),
+    linear-gradient(180deg, #1a2230 0%, #0d1218 55%, #15100a 100%);
+}
+
+.game-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+}
+
+.duty-title {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: #c9a227;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.chat-panel {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 620px;
+  max-height: 320px;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  text-shadow: 0 1px 2px #000;
+}
+
+.chat-line {
+  margin-bottom: 4px;
+  padding: 2px 0;
+}
+
+.chat-line.echo {
+  color: #b8b8b8;
+}
+
+.chat-line.plugin {
+  color: #7dd87d;
+}
+
+.chat-line.plugin-dim {
+  color: #9ec89e;
+  white-space: pre;
+  padding-left: 2px;
+}
+
+.chat-input-hint {
+  position: absolute;
+  bottom: 4px;
+  left: 24px;
+  font-size: 11px;
+  color: #666;
+}
+
+.chat-box {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 480px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #ddd;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #555;
+  border-radius: 4px;
+}
+
+.chat-box .caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #fff;
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.callout {
+  position: absolute;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: #ccc;
+  background: rgba(0, 0, 0, 0.7);
+  border-left: 3px solid #5a9fd4;
+  border-radius: 0 4px 4px 0;
+  max-width: 280px;
+}
+
+.config-panel {
+  position: absolute;
+  top: 120px;
+  left: 72px;
+  width: 520px;
+  background: rgba(18, 22, 28, 0.96);
+  border: 1px solid #404850;
+  border-radius: 6px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+}
+
+.config-title {
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(180deg, #3d5a80 0%, #2d4560 100%);
+  border-bottom: 1px solid #1a2838;
+  border-radius: 6px 6px 0 0;
+}
+
+.config-body {
+  padding: 14px 16px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.config-body p {
+  margin-bottom: 10px;
+  color: #bbb;
+}
+
+.config-body code {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: #8ec8ff;
+}
+
+.json-block {
+  margin-top: 8px;
+  padding: 12px 14px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #c8d8e8;
+  background: #0d1118;
+  border: 1px solid #333;
+  border-radius: 4px;
+  white-space: pre;
+}
+
+.keybinds-window {
+  position: absolute;
+  top: 100px;
+  right: 64px;
+  width: 420px;
+  background: rgba(28, 32, 38, 0.97);
+  border: 1px solid #505860;
+  border-radius: 4px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+.keybinds-title {
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  background: linear-gradient(180deg, #4a3828 0%, #2a2018 100%);
+  border-bottom: 1px solid #1a1408;
+}
+
+.keybinds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.keybinds-table th,
+.keybinds-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid #333;
+}
+
+.keybinds-table th {
+  color: #aaa;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.keybinds-table td.key {
+  font-family: ui-monospace, monospace;
+  color: #8ec8ff;
+}
+
+.keybinds-table tr.highlight td {
+  background: rgba(90, 159, 212, 0.12);
+}
+
+.keybinds-table tr.changed td.key {
+  color: #7dd87d;
+}
+
+.key-hint {
+  position: absolute;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a1200;
+  background: #e8c868;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Inventory Search Bar additions ---- */
+
+/* Stand-in for the game's inventory window (not real game art) */
+.inv-window {
+  position: absolute;
+  width: 420px;
+  padding: 0 0 14px;
+  background: linear-gradient(180deg, #3a3328 0%, #2a251d 100%);
+  border: 1px solid #6b5d45;
+  border-radius: 10px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.6);
+}
+
+.inv-titlebar {
+  position: relative;
+  height: 40px;
+  padding: 10px 16px;
+  font-size: 15px;
+  color: #e9dcc0;
+  letter-spacing: 0.04em;
+}
+
+.inv-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 2px 16px 10px;
+}
+
+.inv-tab {
+  width: 44px;
+  height: 26px;
+  font-size: 12px;
+  line-height: 24px;
+  text-align: center;
+  color: #d8ccb0;
+  background: #4a4134;
+  border: 1px solid #6b5d45;
+  border-radius: 4px;
+}
+
+.inv-tab.active {
+  background: #6a5c44;
+  border-color: #c9a96a;
+}
+
+/* tab node colour multiplier 250 instead of 100 (Inventory.cs SetTabHighlight) */
+.inv-tab.lit {
+  filter: brightness(1.7);
+  box-shadow: 0 0 8px rgba(255, 230, 160, 0.55);
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 50px);
+  gap: 5px;
+  padding: 0 16px;
+}
+
+.inv-slot {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  background: #1c1914;
+  border: 1px solid #4d4434;
+  border-radius: 6px;
+}
+
+.inv-icon {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+  border-radius: 5px;
+}
+
+/* slot node colour multiplier 20 instead of 100 (Inventory.cs SetNodeHighlight) */
+.inv-slot.dim {
+  filter: brightness(0.2);
+}
+
+/* the plugin's ImGui InputText: SearchBarWidth 100 in a 86x22 window, bg 0.1/0.1/0.1, white text */
+.isb-bar {
+  position: absolute;
+  top: 10px;
+  width: 129px;
+  height: 22px;
+  padding: 2px 6px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  line-height: 18px;
+  color: #fff;
+  background: #1a1a1a;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.isb-bar .caret {
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: #fff;
+  vertical-align: -2px;
+}
+
+.inv-caption {
+  position: absolute;
+  font-size: 12px;
+  color: #9fb0c4;
+}
+
+/* Stock Dalamud ImGui look (the settings/filters windows push no colours) */
+.imgui {
+  position: absolute;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #e6e6e6;
+  background: rgba(20, 20, 20, 0.94);
+  border: 1px solid #3a3a3a;
+  transform-origin: top left;
+}
+
+.imgui-title {
+  height: 22px;
+  padding: 3px 8px;
+  font-size: 13px;
+  background: #29405e;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.imgui-title .x {
+  float: right;
+  color: #ddd;
+}
+
+.imgui-body {
+  padding: 6px 8px;
+}
+
+/* ImGui's default tab-bar fitting shrinks tabs that do not fit, clipping their labels */
+.imgui-tabs {
+  display: flex;
+  gap: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border-bottom: 2px solid #335580;
+}
+
+.imgui-tab {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 2px 7px;
+  font-size: 12.5px;
+  background: #22324a;
+  border-radius: 3px 3px 0 0;
+}
+
+.imgui-tab.active {
+  background: #335580;
+}
+
+.imgui-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 23px;
+  white-space: nowrap;
+}
+
+.imgui-check {
+  width: 17px;
+  height: 17px;
+  background: #2a3b55;
+  border-radius: 2px;
+  position: relative;
+  flex: none;
+}
+
+.imgui-check.on::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #66a3ff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+
+.imgui-input {
+  height: 19px;
+  padding: 0 5px;
+  line-height: 19px;
+  background: #2a3b55;
+  border-radius: 2px;
+  flex: none;
+  overflow: hidden;
+}
+
+.imgui-swatch {
+  width: 19px;
+  height: 19px;
+  border: 1px solid #555;
+  flex: none;
+}
+
+.imgui-button {
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  background: #2f4f78;
+  border-radius: 2px;
+}
+
+.imgui-tooltip {
+  position: absolute;
+  padding: 5px 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #e6e6e6;
+  background: rgba(15, 15, 15, 0.96);
+  border: 1px solid #444;
+  white-space: pre;
+  z-index: 50;
+}
+
+.window-tag {
+  position: absolute;
+  font-size: 12px;
+  color: #9fb0c4;
+}

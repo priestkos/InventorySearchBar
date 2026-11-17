@@ -20,6 +20,27 @@ Tischel's and Caitlyn's; this is only a private carry-over of it.
 
 > **No support will be provided. This software is to be used as is, without warranty of any kind.**
 
+## Screenshots
+
+These images are **mock-ups** (HTML rendered to PNG). They are not real in-game captures: the inventory window is a
+stand-in drawn for the mock-up, the items are samples, and the dimming follows the plugin's own filter rules.
+
+| | |
+| --- | --- |
+| ![Name search mock-up](docs/screenshots/01-name-search.png) | **Name search** — `potion` with no tag goes to the Name filter; every other slot is dimmed and the bag tabs holding a match light up. |
+| ![Combined filters mock-up](docs/screenshots/02-combined-filters.png) | **Combined filters** — `j:blm t:neck`: each term must pass a filter, so only necklaces a Black Mage can wear stay lit. |
+| ![Keybind only mock-up](docs/screenshots/03-keybind-only.png) | **Keybind only** (default) — the bar stays hidden on the focused inventory until Ctrl + F. |
+| ![Settings window mock-up](docs/screenshots/04-settings-window.png) | **Settings window** (`/isb`) — General, Keybind, Style and Offsets tabs with their default values. |
+| ![Filters window mock-up](docs/screenshots/05-filters-window.png) | **Filters window** (Edit Filters) — the separators, and per filter: Enabled, Requires Tag, tag and abbreviated tag. |
+
+### Mock-up video
+
+A short **mock-up** walkthrough (not real gameplay) runs through the same surfaces with on-screen captions. The gold
+**Mock-up** label stays visible for the whole clip.
+
+- [mockup-walkthrough.mp4](docs/videos/mockup-walkthrough.mp4) (H.264, 1280×720, ~15 s)
+- [mockup-walkthrough.gif](docs/videos/mockup-walkthrough.gif) (preview)
+
 ## What it does
 
 Adds a search bar to the inventory windows and dims every item that does not match the search, so the matches stand
@@ -36,12 +57,14 @@ armoury chest.
 |---|---|---|---|
 | Name | `name`, `n` | the item name contains the term (no tag needed by default) | `name:Materia` |
 | Type | `type`, `t` | the item type contains the term | `type:Ingredient` |
-| Job | `job`, `j` | the term is a job abbreviation that can equip the item | `job:BLM` |
-| Level | `level`, `l` | the item's level requirement satisfies the term | `level:70` (70 or lower), `level:>80`, `level:=90`, `level:>=80` |
-| Tradable | `tradable`, `trade` | tradability matches `true`/`1`/`yes`/`y` or `false`/`0`/`no`/`n` | `trade:y` |
+| Job | `job`, `j` | the item's job category name contains the term | `job:BLM` |
+| Level | `level`, `l` | the item's level requirement satisfies the term | `level:70` (70 or lower), `level:<70`, `level:<=70`, `level:=90`, `level:>=80`, `level:>80` |
+| Tradable | `tradable`, `trade` | `true`/`1`/`yes`/`y` keeps tradable items; any other value keeps untradable ones | `trade:y`, `trade:n` |
 
-Filters combine: `j:blm t:neck` finds necklaces a Black Mage can wear, and `t:ingredient n:tomato` finds ingredients
-with "tomato" in the name. Any filter can be set to work without its tag.
+Only Name works without a tag by default. Search terms are separated by a space; an item stays lit only if every term
+passes at least one enabled filter, so `j:blm t:neck` finds necklaces a Black Mage can wear, and `t:ingredient n:tomato`
+finds ingredients with "tomato" in the name. Matching ignores case, and nothing is filtered until the text is at least
+two characters long.
 
 ## Changes in this fork
 
@@ -69,29 +92,39 @@ which a stale pointer passes.
 Lumina shipped with Dalamud 15.0.4 no longer has, so the untouched upstream tree does not compile against the current
 Dalamud. `packages.lock.json` moves with it.
 
-Other differences: version 1.9.8.1, manifest author and icon URL, CI workflows, this README.
+Other differences: version 1.9.8.1, manifest author and icon URL, CI workflows (including `sync-upstream.yml`, which
+merges upstream `master` into `main` once a day), this README and its mock-up media under `docs/`.
 
 ## How it works
 
 Each frame the plugin looks up the inventory windows by name, finds the one that is visible and focused, and draws an
-ImGui search bar on it. Items come from CriticalCommonLib's inventory monitor; each search term is run through the
-enabled filters, and every grid slot whose item does not match is dimmed by lowering its node colour multipliers.
+ImGui search bar at the top centre of it. Items come from CriticalCommonLib's inventory monitor; each search term is
+run through the enabled filters, and every grid slot without a match (empty slots included) is dimmed by lowering its
+node colour multipliers from 100 to 20. With tab highlighting on, a bag tab that holds a match is raised to 250.
 
 ## Commands
 
 | Command | Action |
 |---|---|
-| `/isb` | Open the settings window |
+| `/isb` | Open or close the settings window |
 | `/inventorysearchbar` | Same as `/isb` |
+
+The settings button in Dalamud's plugin installer opens the same window.
 
 ## Settings
 
-Search behaviour (auto-focus, auto-clear, tab highlighting), the keybind that opens the bar (default Ctrl+F, with
-"keybind only" and passthrough options), search bar width and colours, a horizontal offset per inventory layout, the tag
-and search-term separator characters, and per filter: enabled, tag required, full tag and short tag.
+- **General** — Automatically clear search (on: the bar empties whenever it closes), Automatically focus search bar
+  (off), Highlight tabs (on), and **Edit Filters**, which opens the filters window.
+- **Keybind** — the key that shows and focuses the bar (default Ctrl + F; Backspace in the field clears it),
+  **Keybind only** (on: the bar stays hidden until the keybind and hides again when it is empty and unfocused) and
+  **Keybind Passthrough** (off: the game does not receive the keybind).
+- **Style** — search bar width (default 100, 50-500), background and text colour.
+- **Offsets** — a horizontal shift per inventory layout (defaults: normal 20, retainer 18, armoury 30, others 0).
+- **Filters window** — the search-term and tag separators (space and `:`), and per filter: Enabled, Requires Tag, Tag
+  and Abbreviated tag.
 
-Config file: `%APPDATA%\XIVLauncher\pluginConfigs\InventorySearchBar.json` — the same file the official build uses, so
-settings carry over.
+Config file: `%APPDATA%\XIVLauncher\pluginConfigs\InventorySearchBar\Settings.json` — the same file the official build
+uses, so settings carry over.
 
 ## Build
 
@@ -103,7 +136,8 @@ git clone --recurse-submodules <this repo>
 dotnet build InventorySearchBar/InventorySearchBar.csproj -c Release
 ```
 
-Output: `InventorySearchBar/bin/Release/InventorySearchBar.dll` and its manifest next to it.
+Output: `InventorySearchBar/bin/Release/InventorySearchBar.dll` with its manifest next to it, and the packaged
+`InventorySearchBar/bin/Release/InventorySearchBar/latest.zip`.
 
 Releases are published automatically on each push to `main` that changes the plugin (not docs-only paths); the version
 is the next four-part number above the latest GitHub release.

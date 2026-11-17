@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: combined filters</title>
+    <link rel="stylesheet" href="common.css" />
+    <script src="mock.js"></script>
+    <style>
+      .ftable { border-collapse: collapse; font-size: 12px; }
+      .ftable th, .ftable td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #333; }
+      .ftable th { color: #aaa; }
+      .ftable code { font-family: ui-monospace, monospace; color: #8ec8ff; }
+    </style>
+  </head>
+  <body>
+    <div class="game-backdrop"></div>
+    <div class="duty-title">Inventory · MOCK SCENE</div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Combined filters — "j:blm t:neck": necklaces a Black Mage can wear; stand-in window, sample items</div>
+    <div id="host"></div>
+
+    <div class="callout" style="top: 120px; left: 620px; max-width: 560px">
+      Terms are split on the search-terms separator (a space). An item stays lit only if
+      <strong>every</strong> term passes at least one enabled filter. A term with a tag (<code>j:</code>,
+      <code>t:</code>…) goes to that filter only.
+      <table class="ftable" style="margin-top: 8px">
+        <tr><th>Filter</th><th>Tags</th><th>Tag needed</th><th>Matches</th></tr>
+        <tr><td>Name</td><td><code>name</code> <code>n</code></td><td>no</td><td>item name contains the term</td></tr>
+        <tr><td>Job</td><td><code>job</code> <code>j</code></td><td>yes</td><td>job category name contains it</td></tr>
+        <tr><td>Type</td><td><code>type</code> <code>t</code></td><td>yes</td><td>item UI category contains it</td></tr>
+        <tr><td>Level</td><td><code>level</code> <code>l</code></td><td>yes</td><td><code>l:70</code> = 70 or lower; <code>&lt; &lt;= = &gt;= &gt;</code></td></tr>
+        <tr><td>Tradable</td><td><code>tradable</code> <code>trade</code></td><td>yes</td><td><code>y</code>/<code>1</code>/<code>true</code>/<code>yes</code> = tradable, else untradable</td></tr>
+      </table>
+    </div>
+    <div class="callout" style="top: 430px; left: 620px; max-width: 560px" id="count"></div>
+
+    <script>
+      const text = "j:blm t:neck";
+      renderInventory(document.getElementById("host"), { left: 150, top: 150, text, caret: true });
+      document.getElementById("count").textContent =
+        `"${text}": ${countMatches(text)} matches in bag I; tab III lights up for a match in that bag.`;
+    </script>
+  </body>
+</html>

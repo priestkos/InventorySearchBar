@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: name search</title>
+    <link rel="stylesheet" href="common.css" />
+    <script src="mock.js"></script>
+  </head>
+  <body>
+    <div class="game-backdrop"></div>
+    <div class="duty-title">Inventory · MOCK SCENE</div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Search bar on the inventory window — "potion" (no tag: Name filter); stand-in window, sample items</div>
+    <div id="host"></div>
+
+    <div class="callout" style="top: 150px; left: 640px; max-width: 420px">
+      The bar sits at the top centre of the focused inventory window (shifted by the per-layout offset,
+      20 px for the normal inventory). Every slot whose item does not match is dimmed by lowering its node
+      colour multipliers from 100 to 20 — empty slots included.
+    </div>
+    <div class="callout" style="top: 270px; left: 640px; max-width: 420px">
+      <strong>Highlight tabs</strong> (on by default): a bag tab that holds a match is brightened
+      (multiplier 250), so matches in bags you are not looking at still show — here tabs I and II.
+    </div>
+    <div class="callout" style="top: 372px; left: 640px; max-width: 420px">
+      Nothing is filtered until the search text is at least 2 characters long. Search is case-insensitive.
+    </div>
+    <div class="callout" style="top: 452px; left: 640px; max-width: 420px" id="count"></div>
+
+    <script>
+      const text = "potion";
+      renderInventory(document.getElementById("host"), { left: 150, top: 150, text, caret: true });
+      document.getElementById("count").textContent =
+        `"${text}": ${countMatches(text)} of ${BAG1.filter(Boolean).length} items in bag I match.`;
+    </script>
+  </body>
+</html>

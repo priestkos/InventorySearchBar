@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: keybind only</title>
+    <link rel="stylesheet" href="common.css" />
+    <script src="mock.js"></script>
+  </head>
+  <body>
+    <div class="game-backdrop"></div>
+    <div class="duty-title">Inventory · MOCK SCENE</div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Keybind only (default on) — the bar is hidden until Ctrl + F; stand-in window, sample items</div>
+    <div id="host"></div>
+    <div class="inv-caption" style="top: 112px; left: 150px">Inventory focused, bar hidden</div>
+    <div class="inv-caption" style="top: 112px; left: 700px">After Ctrl + F: bar shown and focused</div>
+    <div class="key-hint" style="top: 330px; left: 594px">Ctrl + F</div>
+
+    <div class="callout" style="top: 590px; left: 150px; max-width: 980px">
+      With <strong>Keybind only</strong> off the bar shows whenever an inventory window is focused. With it on,
+      the bar hides again once it loses focus while empty. The keybind is swallowed so the game does not see
+      it, unless <strong>Keybind Passthrough</strong> is on; it does nothing while chat or another text field
+      has the keyboard.
+    </div>
+
+    <script>
+      const host = document.getElementById("host");
+      renderInventory(host, { left: 150, top: 135, showBar: false });
+      renderInventory(host, { left: 700, top: 135, text: "", caret: true });
+    </script>
+  </body>
+</html>
