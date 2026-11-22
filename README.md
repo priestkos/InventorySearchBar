@@ -93,7 +93,8 @@ Lumina shipped with Dalamud 15.0.4 no longer has, so the untouched upstream tree
 Dalamud. `packages.lock.json` moves with it.
 
 Other differences: version 1.9.8.1, manifest author and icon URL, CI workflows (including `sync-upstream.yml`, which
-merges upstream `master` into `main` once a day), this README and its mock-up media under `docs/`.
+merges upstream `master` into `main` once a day and then runs Build), the `InventorySearchBar.Tests` project, this
+README and its mock-up media under `docs/`.
 
 ## How it works
 
@@ -142,6 +143,22 @@ Output: `InventorySearchBar/bin/Release/InventorySearchBar.dll` with its manifes
 Releases are published automatically on each push to `main` that changes the plugin (not docs-only paths); the version
 is the next four-part number above the latest GitHub release.
 
+## Tests
+
+```sh
+dotnet test InventorySearchBar.Tests/InventorySearchBar.Tests.csproj
+```
+
+73 xUnit tests against the built plugin assembly (same Dalamud dev distrib as the build): the shipped filters from
+`Plugin.Filters` (which filter claims which tag, Requires Tag, custom tags and separator, Name contains, every Level
+operator and parse failure, Tradable values), the keybind label, the README's default settings, and the settings-file
+round trip. Items are real Lumina `Item` rows over a hand-built page; the test finds each field's position by probing,
+so a Lumina layout change is followed or fails loudly in the fixture. Build and Release run the tests before building,
+and the daily upstream merge starts a Build run so upstream changes are tested too.
+
+One test pins upstream behaviour the README's filter table does not describe: a **disabled** filter passes every term,
+so switching a filter off lights every item rather than ignoring that filter.
+
 ## Install (dev plugin)
 
 1. Disable or uninstall the official **Inventory Search Bar** first: both builds share the internal name and the
@@ -155,7 +172,9 @@ is the next four-part number above the latest GitHub release.
 
 - Not reviewed or supported upstream. The fixes are checked by reading the code and by building it; this fork has not
   been run in a live client, and the exit crash was intermittent upstream, so one clean exit would prove little.
-- No automated tests: every change is a guard on game UI memory, which cannot be exercised without the game.
+- The tests cover the search logic, not the game UI: the crash fixes are guards on game UI memory, which cannot be
+  exercised without the game. Job and Type matching read the game's job and item-category sheets, so only their tag
+  handling is tested; their matching itself is not.
 - Shares its internal name with the official plugin. Dalamud also offers official-repository updates for an installed
   plugin, so if upstream ships a version above this fork's, Dalamud will offer to replace this build with it.
 

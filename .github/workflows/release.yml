@@ -15,6 +15,8 @@ on:
       - '*.png'
       - '*.mp4'
       - '.github/workflows/build.yml'
+      - '.github/workflows/sync-upstream.yml'
+      - 'InventorySearchBar.Tests/**'
   workflow_dispatch:
 
 concurrency:
@@ -146,6 +148,10 @@ jobs:
           Invoke-WebRequest -UseBasicParsing -Uri 'https://goatcorp.github.io/dalamud-distrib/latest.zip' -OutFile dalamud.zip
           Expand-Archive -Path dalamud.zip -DestinationPath $dest -Force
           exit 0
+
+      - name: Run the unit tests
+        if: steps.auto.outputs.skip != 'true'
+        run: dotnet test InventorySearchBar.Tests/InventorySearchBar.Tests.csproj -c Release
 
       - name: Build InventorySearchBar
         if: steps.auto.outputs.skip != 'true'
