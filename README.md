@@ -32,6 +32,7 @@ stand-in drawn for the mock-up, the items are samples, and the dimming follows t
 | ![Keybind only mock-up](docs/screenshots/03-keybind-only.png) | **Keybind only** (default) — the bar stays hidden on the focused inventory until Ctrl + F. |
 | ![Settings window mock-up](docs/screenshots/04-settings-window.png) | **Settings window** (`/isb`) — General, Keybind, Style and Offsets tabs with their default values. |
 | ![Filters window mock-up](docs/screenshots/05-filters-window.png) | **Filters window** (Edit Filters) — the separators, and per filter: Enabled, Requires Tag, tag and abbreviated tag. |
+| ![Level and Tradable terms mock-up](docs/screenshots/06-level-tradable.png) | **Level and Tradable terms** — `l:>=80 trade:y` keeps tradable items of equip level 80 or higher; the untradable level-80 earrings stay dim. |
 
 ### Mock-up video
 
@@ -140,8 +141,18 @@ dotnet build InventorySearchBar/InventorySearchBar.csproj -c Release
 Output: `InventorySearchBar/bin/Release/InventorySearchBar.dll` with its manifest next to it, and the packaged
 `InventorySearchBar/bin/Release/InventorySearchBar/latest.zip`.
 
-Releases are published automatically on each push to `main` that changes the plugin (not docs-only paths); the version
-is the next four-part number above the latest GitHub release.
+Releases are published automatically on each push to `main` that changes the plugin; pushes that only touch docs,
+media, the test project or the Build and upstream-sync workflows cut none. The version is the next four-part number
+above the latest GitHub release, or the csproj version when that is higher.
+
+## Install (dev plugin)
+
+1. Disable or uninstall the official **Inventory Search Bar** first: both builds share the internal name and the
+   config file.
+2. Copy `InventorySearchBar.dll` **and** `InventorySearchBar.json` into
+   `%APPDATA%\XIVLauncher\devPlugins\InventorySearchBar\`.
+3. `/xlsettings` → Experimental → Dev Plugin Locations: add that folder.
+4. `/xlplugins` → Dev Tools → enable **Inventory Search Bar**.
 
 ## Tests
 
@@ -159,15 +170,6 @@ and the daily upstream merge starts a Build run so upstream changes are tested t
 One test pins upstream behaviour the README's filter table does not describe: a **disabled** filter passes every term,
 so switching a filter off lights every item rather than ignoring that filter.
 
-## Install (dev plugin)
-
-1. Disable or uninstall the official **Inventory Search Bar** first: both builds share the internal name and the
-   config file.
-2. Copy `InventorySearchBar.dll` **and** `InventorySearchBar.json` into
-   `%APPDATA%\XIVLauncher\devPlugins\InventorySearchBar\`.
-3. `/xlsettings` → Experimental → Dev Plugin Locations: add that folder.
-4. `/xlplugins` → Dev Tools → enable **Inventory Search Bar**.
-
 ## Limits
 
 - Not reviewed or supported upstream. The fixes are checked by reading the code and by building it; this fork has not
@@ -177,6 +179,23 @@ so switching a filter off lights every item rather than ignoring that filter.
   handling is tested; their matching itself is not.
 - Shares its internal name with the official plugin. Dalamud also offers official-repository updates for an installed
   plugin, so if upstream ships a version above this fork's, Dalamud will offer to replace this build with it.
+
+## Layout
+
+```
+InventorySearchBar/Plugin.cs                 entry point: commands, windows, per-frame update, Dispose
+InventorySearchBar/Settings.cs               defaults and Settings.json load/save
+InventorySearchBar/KeyBind.cs                keybind detection, capture and label
+InventorySearchBar/Windows/                  search bar, settings and filters windows
+InventorySearchBar/Filters/                  Filter base (tag routing) and the Name, Job, Type, Level, Tradable filters
+InventorySearchBar/Inventories/              one class per inventory window: addon name, grid mapping, dimming, tabs
+InventorySearchBar/Helpers/                  keyboard state, key names, chat-input check, tooltip helper
+InventorySearchBar/InventorySearchBar.json   plugin manifest
+InventorySearchBar.Tests/                    xUnit tests against the built plugin assembly
+CriticalCommonLib/                           submodule: inventory monitor (brings the AllaganLib packages)
+docs/                                        mock-up screenshots and walkthrough video
+.github/workflows/                           Build, Release and the daily upstream sync
+```
 
 ## Licence
 

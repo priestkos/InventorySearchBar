@@ -12,6 +12,7 @@ const scenes = [
   { html: "03-keybind-only.html", png: "03-keybind-only.png" },
   { html: "04-settings-window.html", png: "04-settings-window.png" },
   { html: "05-filters-window.html", png: "05-filters-window.png" },
+  { html: "06-level-tradable.html", png: "06-level-tradable.png" },
 ];
 
 await mkdir(outDir, { recursive: true });

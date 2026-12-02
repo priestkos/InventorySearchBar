@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: level and tradable terms</title>
+    <link rel="stylesheet" href="common.css" />
+    <script src="mock.js"></script>
+  </head>
+  <body>
+    <div class="game-backdrop"></div>
+    <div class="duty-title">Inventory · MOCK SCENE</div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Level and Tradable terms — "l:&gt;=80 trade:y": level 80 or higher and tradable; stand-in window, sample items</div>
+    <div id="host"></div>
+
+    <div class="callout" style="top: 150px; left: 640px; max-width: 460px">
+      <strong>Level</strong> compares the item's equip level. The operator comes first:
+      <code>&lt;</code> <code>&lt;=</code> <code>=</code> <code>&gt;=</code> <code>&gt;</code>; with no operator
+      (<code>l:70</code>) it means 70 or lower. A value that is not a number from 0 to 255 matches nothing.
+    </div>
+    <div class="callout" style="top: 272px; left: 640px; max-width: 460px">
+      <strong>Tradable</strong>: <code>y</code>, <code>1</code>, <code>true</code> or <code>yes</code> keeps
+      tradable items; any other value (<code>trade:n</code>) keeps the untradable ones.
+    </div>
+    <div class="callout" style="top: 372px; left: 640px; max-width: 460px" id="count"></div>
+
+    <script>
+      const text = "l:>=80 trade:y";
+      renderInventory(document.getElementById("host"), { left: 150, top: 150, text, caret: true });
+      document.getElementById("count").textContent =
+        `"${text}": ${countMatches(text)} matches in bag I; the level-80 earrings stay dim because they are untradable.`;
+    </script>
+  </body>
+</html>
