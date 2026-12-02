@@ -67,7 +67,7 @@ namespace InventorySearchBar.Windows
         private void DrawGeneralTab()
         {
             ImGui.Checkbox("Automatically clear search", ref Plugin.Settings.AutoClear);
-            DrawHelper.SetTooltip("If enabled, the search bar will be emptied every time the inventory is opened.");
+            DrawHelper.SetTooltip("If enabled, the search bar is emptied whenever it closes, such as when you close the inventory.");
 
             ImGui.Checkbox("Automatically focus search bar", ref Plugin.Settings.AutoFocus);
             DrawHelper.SetTooltip("If enabled, the search bar will focused every time the inventory is opened.");

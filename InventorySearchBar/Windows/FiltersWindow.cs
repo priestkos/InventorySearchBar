@@ -63,7 +63,7 @@ namespace InventorySearchBar.Windows
             }
             DrawHelper.SetTooltip("You can search for multiple things by separating each search term with this character");
 
-            original = Plugin.Settings.SearchTermsSeparatorCharacter;
+            original = Plugin.Settings.TagSeparatorCharacter;
             if (ImGui.InputText("Filter tag separator", ref Plugin.Settings.TagSeparatorCharacter, 1))
             {
                 if (Plugin.Settings.TagSeparatorCharacter.Length == 0)
