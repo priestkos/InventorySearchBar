@@ -115,6 +115,7 @@ namespace InventorySearchBar
             ObjectTable = objectTable;
             UnlockState = unlockState;
 
+            Settings = Settings.Load();
             KeyboardHelper.Initialize();
 
             // allagan tools setup
@@ -159,8 +160,6 @@ namespace InventorySearchBar
                     ShowInHelp = true
                 }
             );
-
-            Settings = Settings.Load();
 
             CreateWindows();
 
@@ -312,40 +311,42 @@ namespace InventorySearchBar
                 return;
             }
 
-            // Framework.Update has stopped by now during game exit, so cached addon pointers are stale; nothing to restore anyway.
-            if (!Framework.IsFrameworkUnloading)
-            {
-                ClearHighlights();
-            }
+            RunCleanup(
+                () =>
+                {
+                    // Cached addon pointers are stale during framework unload.
+                    if (!Framework.IsFrameworkUnloading) ClearHighlights();
+                    _cancelTokenSource.Cancel();
+                    if (OdrScanner != null) OdrScanner.StopAsync(CancellationToken.None).Wait();
+                    KeyboardHelper.Instance?.Dispose();
+                    if (Settings != null) Settings.Save(Settings);
+                    InventoryMonitor?.Dispose();
+                    GameUi?.Dispose();
+                    CharacterMonitor?.Dispose();
+                    CraftMonitor?.Dispose();
+                    InventoryScanner?.Dispose();
+                    OdrScanner?.Dispose();
+                    ContainerLifetime?.Dispose();
+                    Container?.Dispose();
+                    GameInterface?.Dispose();
+                    SheetManager?.Dispose();
+                    _windowSystem?.RemoveAllWindows();
+                    _manager?.Dispose();
+                },
+                () =>
+                {
+                    CommandManager.RemoveHandler("/inventorysearchbar");
+                    CommandManager.RemoveHandler("/isb");
+                    Framework.Update -= Update;
+                    UiBuilder.Draw -= Draw;
+                    UiBuilder.OpenConfigUi -= OpenConfigUi;
+                });
+        }
 
-            _cancelTokenSource.Cancel();
-            ContainerLifetime.Dispose();
-            Container.Dispose();
-
-            KeyboardHelper.Instance?.Dispose();
-
-            Settings.Save(Settings);
-
-            InventoryMonitor.Dispose();
-            GameUi.Dispose();
-            CharacterMonitor.Dispose();
-            CraftMonitor.Dispose();
-            InventoryScanner.Dispose();
-            OdrScanner.Dispose();
-
-            OdrScanner.StopAsync(CancellationToken.None).Wait();
-            GameInterface.Dispose();
-            SheetManager.Dispose();
-
-            _windowSystem.RemoveAllWindows();
-            _manager.Dispose();
-
-            CommandManager.RemoveHandler("/inventorysearchbar");
-            CommandManager.RemoveHandler("/isb");
-
-            Framework.Update -= Update;
-            UiBuilder.Draw -= Draw;
-            UiBuilder.OpenConfigUi -= OpenConfigUi;
+        public static void RunCleanup(Action resources, Action unregister)
+        {
+            try { resources(); }
+            finally { unregister(); }
         }
     }
 
