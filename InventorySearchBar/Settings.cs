@@ -62,35 +62,56 @@ namespace InventorySearchBar
         public string TradableFilterAbbreviatedTag = "trade";
 
         #region load / save
-        private static string JsonPath = Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "Settings.json");
-        public static Settings Load()
-        {
-            string path = JsonPath;
-            Settings? settings = null;
+        private static string JsonPath => Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "Settings.json");
+        public static Settings Load() => LoadFromPath(JsonPath);
 
+        public static Settings LoadFromPath(string path)
+        {
             try
             {
-                if (File.Exists(path))
-                {
-                    string jsonString = File.ReadAllText(path);
-                    settings = JsonConvert.DeserializeObject<Settings>(jsonString);
-                }
+                string jsonString = File.ReadAllText(path);
+                return JsonConvert.DeserializeObject<Settings>(jsonString)
+                    ?? throw new InvalidDataException("Settings file is empty.");
+            }
+            catch (FileNotFoundException)
+            {
+                var settings = new Settings();
+                SaveToPath(settings, path);
+                return settings;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                var settings = new Settings();
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                SaveToPath(settings, path);
+                return settings;
             }
             catch (Exception e)
             {
-                Plugin.Logger.Error("Error reading settings file: " + e.Message);
+                Plugin.Logger?.Error("Error reading settings file; existing settings preserved: " + e.Message);
+                throw;
             }
-
-            if (settings == null)
-            {
-                settings = new Settings();
-                Save(settings);
-            }
-
-            return settings;
         }
 
-        public static void Save(Settings settings)
+        public static void WriteAtomic(string path, Action<Stream> write)
+        {
+            var temp = Path.Combine(Path.GetDirectoryName(path)!, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    write(stream);
+                    stream.Flush(true);
+                }
+                if (File.Exists(path)) File.Replace(temp, path, path + ".bak");
+                else File.Move(temp, path);
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
+
+        public static void Save(Settings settings) => SaveToPath(settings, JsonPath);
+
+        public static void SaveToPath(Settings settings, string path)
         {
             try
             {
@@ -101,7 +122,7 @@ namespace InventorySearchBar
                 };
                 string jsonString = JsonConvert.SerializeObject(settings, Formatting.Indented, serializerSettings);
 
-                File.WriteAllText(JsonPath, jsonString);
+                WriteAtomic(path, stream => { using var writer = new StreamWriter(stream, leaveOpen: true); writer.Write(jsonString); });
             }
             catch (Exception e)
             {

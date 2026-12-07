@@ -6,6 +6,46 @@ namespace InventorySearchBar.Tests;
 /// <summary>Defaults the README documents, the keybind label, and the settings file round trip.</summary>
 public class SettingsAndKeyBindTests
 {
+        [Fact]
+        public void CorruptSettingsAreNotReplacedByDefaults()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "isb-settings-" + Guid.NewGuid());
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var path = Path.Combine(dir, "Settings.json");
+                File.WriteAllText(path, "{broken");
+                Assert.ThrowsAny<Exception>(() => Settings.LoadFromPath(path));
+                Assert.Equal("{broken", File.ReadAllText(path));
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        [Fact]
+        public void FailedSaveDoesNotTruncateOldSettings()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "isb-settings-" + Guid.NewGuid());
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var path = Path.Combine(dir, "Settings.json");
+                File.WriteAllText(path, "original");
+                Assert.Throws<IOException>(() => Settings.WriteAtomic(path, stream => { stream.WriteByte(42); throw new IOException("disk error"); }));
+                Assert.Equal("original", File.ReadAllText(path));
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        [Fact]
+        public void CleanupAlwaysUnregistersEvenWhenAResourceThrows()
+        {
+            var unregistered = false;
+            Assert.Throws<InvalidOperationException>(() => Plugin.RunCleanup(
+                () => throw new InvalidOperationException("failed disposal"),
+                () => unregistered = true));
+            Assert.True(unregistered);
+        }
+
     [Fact]
     public void Defaults_match_the_README()
     {
